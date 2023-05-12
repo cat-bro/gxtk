@@ -177,6 +177,8 @@ def get_tool_details(galaxy_instance, args):
              print(tabulate(rows, headers=header, tablefmt='plain'))
     elif output_format == 'shed-tools':
         output_shed_tools(tools)
+    elif output_format == 'shed-tools-nr':
+        output_shed_tools(tools, include_revisions=False)
     elif output_format == 'miniconda':
         if user_is_admin(galaxy_instance):
             output_for_miniconda(galaxy_instance, tools)
@@ -209,7 +211,7 @@ def filter_for_latest_versions(tool_list):
         processed_ids.extend([t['id'] for t in same_tools])
     return latest_list
 
-def output_shed_tools(tools):
+def output_shed_tools(tools, include_revisions=True):
     shed_tools = []
     for tool in tools:
         if not tool.get('tool_shed_repository'):
@@ -221,13 +223,16 @@ def output_shed_tools(tools):
             st['revisions'][0] == tsr['changeset_revision']            
         )]:
             continue # skip because it is already in the list
-        shed_tools.append({
+        shed_tool = {
             'name': tsr['name'],
             'owner': tsr['owner'],
             'tool_panel_section_label': tool['panel_section_name'] or 'None',
-            'revisions': [tsr['changeset_revision']],
             'tool_shed_url': tsr['tool_shed'],
-        })
+        }
+        if include_revisions:
+            shed_tool['revisions'] = [tsr['changeset_revision']]
+        shed_tools.append(shed_tool.copy())
+
     print(yaml.dump({'tools': shed_tools}))
 
 def output_for_miniconda(galaxy_instance, tools):

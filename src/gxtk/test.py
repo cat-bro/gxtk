@@ -24,12 +24,14 @@ def get_history(self, history_name="test_history"):
 
 GalaxyInteractorApi.get_history = get_history
 
-def get_json_filename(tool_id, tags, profile_id, results_dir):
+def get_json_filename(tool_id, tags, profile_id, history_suffix, results_dir):
     test_dir = get_test_dir()
     if not os.path.exists(os.path.join(test_dir, profile_id)):
         os.mkdir(os.path.join(test_dir, profile_id))
     # TODO: path needs to be built from results_dir and profile_key if results_dir is set
     short_name = ('_'.join(tool_id.split('/')[-2:])).replace('.*', 'latest') if '/' in tool_id else tool_id
+    if history_suffix:
+        short_name += '_' + '_'.join(history_suffix.split(' '))
     basename = short_name
     if tags:
         basename += f'_{"_".join(sorted(tags))}'
@@ -59,6 +61,8 @@ def run_tool_test(galaxy_instance, args):
     profile_id = get_profile_key_or_url(args.galaxy_url, args.api_key, args.profile, args.profiles_path)
     galaxy_url = galaxy_instance.url.replace('api', '')
     test_history_name = f'Test history for {tool_id} {datetime_utc}'
+    if args.history_suffix:
+        test_history_name += f' {args.history_suffix}'
     history = galaxy_instance.histories.create_history(name=test_history_name)
     if tags:
         galaxy_instance.histories.update_history(history['id'], tags=tags)
@@ -75,7 +79,7 @@ def run_tool_test(galaxy_instance, args):
 
     results = Results(
         f'Test of {tool_id}',
-        get_json_filename(tool_id, tags, profile_id, results_dir),
+        get_json_filename(tool_id, tags, profile_id, args.history_suffix, results_dir),
         append=False,  # append=True could be a good thing
         galaxy_url=galaxy_url,
     )

@@ -43,6 +43,12 @@ def command_line_parser():
     )
     env_name_parser.set_defaults(action='env-name', require_galaxy=True, require_login=True, require_admin=True)
 
+    env_lookup_parser = subparsers.add_parser(
+        'env-lookup',
+        help="Look up tool ID from the name of a conda virtual environment name (admin only).", # TODO: add help
+        parents=[command_line_common],
+    )
+    env_lookup_parser.set_defaults(action='env-lookup', require_galaxy=True, require_login=True, require_admin=True)
 
     conda_commands_parser = subparsers.add_parser(
         'conda-commands',
@@ -98,6 +104,20 @@ unless the --skip_wait flag is included in the command.
     )
     show_keys_parser.set_defaults(action='show-keys', require_galaxy=False, require_login=False, require_admin=False)
 
+    open_web_page_parser = subparsers.add_parser(
+        'open',
+        help="Open tool form for a tool id", # TODO: add help
+        parents=[command_line_common],
+    )
+    open_web_page_parser.set_defaults(action='open', require_galaxy=True, require_login=False, require_admin=False)
+
+    toolshed_tool_parser = subparsers.add_parser(
+        'toolshed-tool',
+        help="Get details of toolshed tool", # TODO: add help
+        parents=[],
+    )
+    toolshed_tool_parser.set_defaults(action='toolshed-tool', require_galaxy=False, require_login=False, require_admin=False)
+
     find_parser.set_defaults(action='find', require_galaxy=True, require_login=False, require_admin=False)
     delete_histories_parser.set_defaults(action='delete-histories', require_galaxy=True, require_login=True, require_admin=False)
     test_parser.set_defaults(action='test', require_galaxy=True, require_login=True, require_admin=False)
@@ -135,13 +155,14 @@ unless the --skip_wait flag is included in the command.
         parser.add_argument('-m', '--mamba', action='store_true', help='Use mamba instead of conda in install command')
 
     for parser in [test_parser]:
-        # parser.add_argument('-t', '--tool_id', help='Tool ID', required=True)  # TODO: other ways to specify tool
+        # parser.add_argument('-t', '--tool_ids', nargs='+', help='One or more tool ids to match exactly')  # TODO: more ways to specify tool
         parser.add_argument('--tags', nargs='+', help='Tags for test history')
+        parser.add_argument('--history_suffix', help='Test history name suffix')
         parser.add_argument('--results_dir', help='base directory for tool test results (defaults to $GXTK_RESULTS_DIR)')
         parser.add_argument('--test_data', nargs='+', help='Local test data paths')  # TODO: add command line options from galaxy-tool-test
         parser.add_argument('-P', '--parallel_tests', type=int, default=1, help='Number of tests to run in parallel')  # TODO: add command line options from galaxy-tool-test
 
-    for parser in [reload_parser]:
+    for parser in [reload_parser, open_web_page_parser]:
         parser.add_argument('-t', '--tool_id', help='Tool ID', required=True)
 
     for parser in [mulled_hash_parser]:
@@ -150,9 +171,16 @@ unless the --skip_wait flag is included in the command.
     for parser in [decode_parser]:
         parser.add_argument('api_id', help='Encoded hexadecimal object ID')
 
+    for parser in [env_lookup_parser]:
+        parser.add_argument('conda_env_name', help='Name of conda virtual environment')
+
     for parser in [get_tools_parser]:
         parser.add_argument('-o', '--output_path', help='Output file name')
         parser.add_argument('-f', '--format', help='Format (yaml or json, default json)', default='json')
+
+    for parser in [toolshed_tool_parser]:
+        # TODO: Can ask for name/owner, optional revision, optional toolshed
+        parser.add_argument('-u', '--url', help='Link to toolshed tool')
 
 
     return command_parser

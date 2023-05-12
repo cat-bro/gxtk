@@ -6,8 +6,10 @@ from .delete_histories import delete_histories
 from .conda_commands import print_conda_commands
 from .mulled_hash import mulled_hash
 from .reload_tool import reload_tool
+from .toolshed_tool import print_things
+from .open_web_page import open_web_page
 
-from .requirements import show_requirements, show_env
+from .requirements import show_requirements, show_env, get_tool_ids_from_env_name
 from .command_line import command_line_parser
 
 
@@ -69,12 +71,25 @@ def main():
         show_env(galaxy_instance, args)
         return
 
+    if args.action == 'env-lookup':
+        get_tool_ids_from_env_name(galaxy_instance, args)
+        return
+
     if args.action == 'get-tools':
         write_tool_list(galaxy_instance, args)
         return
 
     if args.action == 'reload':
         reload_tool(galaxy_instance, args)
+        return
+
+    if args.action == 'open':
+        print('called action open')
+        open_web_page(galaxy_instance, args)
+        return
+
+    if args.action == 'toolshed-tool':
+        print_things(args)
         return
 
 

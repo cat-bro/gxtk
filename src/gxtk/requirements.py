@@ -37,3 +37,18 @@ def show_requirements(galaxy_instance, args):
 def show_env(galaxy_instance, args):
     requirements = galaxy_instance.tools.requirements(args.tool_id)
     print(get_env_from_requirements(requirements))
+
+def get_tool_ids_from_env_name(galaxy_instance, args):
+    toolbox = galaxy_instance.tool_dependencies.summarize_toolbox()
+    tool_ids = []
+    for dependency_set in toolbox:
+        status = dependency_set.get('status')
+        if status and status[0].get('model_class') == 'MergedCondaDependency':
+            if os.path.basename(status[0].get('environment_path')) == args.conda_env_name:
+                tool_ids = dependency_set.get('tool_ids')
+                break
+    if tool_ids:
+        for t in sorted(tool_ids):
+            print(t)
+    else:
+        print(f'No tools found with env name {args.conda_env_name}')
