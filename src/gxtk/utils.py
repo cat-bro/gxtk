@@ -162,6 +162,8 @@ def load_edam_topics():  # TODO: return operations
             labels_from_topic_id[key] = label
     return labels_from_topic_id
 
+def whoami(galaxy_instance):
+    return galaxy_instance.config.whoami() # this is easy to see in parsec, why is it needed here?
 
 class GxtkModule():
     def __init__(self, action=None, require_galaxy=False, require_login=False, require_admin=False):

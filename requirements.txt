@@ -1,6 +1,9 @@
-galaxy-tool-util==21.9.2
-bioblend>=0.17.0
+galaxy-tool-util==23.0.1
+galaxy-util==23.0.1
+bioblend
 pysam
 packaging
 tabulate
 edam-ontology
+cheetah3
+future

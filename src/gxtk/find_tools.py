@@ -213,15 +213,18 @@ def filter_for_latest_versions(tool_list):
 
 def output_shed_tools(tools, include_revisions=True):
     shed_tools = []
+    def filter_shed_tools(st, tsr):
+        values_match = st["name"] == tsr["name"] and st["owner"] == tsr["owner"]
+        if include_revisions:
+            values_match = (
+                values_match and st["revisions"][0] == tsr["changeset_revision"]
+            )
+        return values_match
     for tool in tools:
         if not tool.get('tool_shed_repository'):
             continue
         tsr = tool['tool_shed_repository']
-        if [st for st in shed_tools if (
-            st['name'] == tsr['name'] and
-            st['owner'] == tsr['owner'] and
-            st['revisions'][0] == tsr['changeset_revision']            
-        )]:
+        if [st for st in shed_tools if filter_shed_tools(st, tsr)]:
             continue # skip because it is already in the list
         shed_tool = {
             'name': tsr['name'],
@@ -239,7 +242,6 @@ def output_for_miniconda(galaxy_instance, tools):
     envs = {}
     for tool in tools:
         requirements = galaxy_instance.tools.requirements(tool['id'])
-        pprint(requirements)
         env_name = get_env_from_requirements(requirements)
         if env_name == '<No env>':
             print(f'Warning: Tool with ID {tool["id"]} does not have a resolved conda environment.  Skipping')

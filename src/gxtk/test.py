@@ -1,4 +1,5 @@
 import datetime as dt
+from datetime import timezone
 import urllib
 import yaml
 import os
@@ -9,7 +10,7 @@ from galaxy.tool_util.verify.script import build_case_references, test_tools, Re
 from galaxy.tool_util.verify.interactor import GalaxyInteractorApi
 
 datetime_local = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-datetime_utc = dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+datetime_utc = dt.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 test_history_file = get_test_history_file
 

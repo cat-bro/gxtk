@@ -118,6 +118,21 @@ unless the --skip_wait flag is included in the command.
     )
     toolshed_tool_parser.set_defaults(action='toolshed-tool', require_galaxy=False, require_login=False, require_admin=False)
 
+    whoami_parser = subparsers.add_parser(
+        'whoami',
+        help="Print out user information.", # TODO: add help
+        parents=[command_line_common],
+    )
+    whoami_parser.set_defaults(action='whoami', require_galaxy=True, require_login=True, require_admin=False)
+
+    resolve_parser = subparsers.add_parser(
+        'resolve',
+        help="Print conda environment name for tool ID (admin only).", # TODO: add help
+        parents=[command_line_common],
+    )
+    resolve_parser.set_defaults(action='resolve', require_galaxy=True, require_login=True, require_admin=True)
+
+
     find_parser.set_defaults(action='find', require_galaxy=True, require_login=False, require_admin=False)
     delete_histories_parser.set_defaults(action='delete-histories', require_galaxy=True, require_login=True, require_admin=False)
     test_parser.set_defaults(action='test', require_galaxy=True, require_login=True, require_admin=False)
@@ -148,7 +163,7 @@ unless the --skip_wait flag is included in the command.
         parser.add_argument('-y', '--yes', action='store_true', help='Skip confirmation step prior to deleting histories')
         parser.add_argument('--user_email', help='Email address of user account. This provides an optional extra integrity check that the API key provided was for the intended user')
 
-    for parser in [conda_commands_parser, env_name_parser, requirements_parser, test_parser]:
+    for parser in [conda_commands_parser, env_name_parser, requirements_parser, test_parser, resolve_parser]:
         parser.add_argument('-t', '--tool_id', help='Tool ID', required=True)
 
     for parser in [conda_commands_parser]:
@@ -181,6 +196,5 @@ unless the --skip_wait flag is included in the command.
     for parser in [toolshed_tool_parser]:
         # TODO: Can ask for name/owner, optional revision, optional toolshed
         parser.add_argument('-u', '--url', help='Link to toolshed tool')
-
 
     return command_parser
